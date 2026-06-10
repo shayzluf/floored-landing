@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Floored — the dance game that doesn't need your face</title>
+<meta name="description" content="Turn any room into a dance floor. Floored scores your moves from across the room — share the neon-skeleton clip, not your face." />
+<meta name="theme-color" content="#0B0B12" />
+
+<!-- Open Graph / Twitter (this page is a share-link target, so previews matter) -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://floored.me/" />
+<meta property="og:title" content="Floored — the dance game that doesn't need your face" />
+<meta property="og:description" content="Turn any room into a dance floor. Score your moves, share the neon-skeleton clip." />
+<!-- TODO(launch): add a real 1200×630 share image at /og.png -->
+<meta property="og:image" content="https://floored.me/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Floored — the dance game that doesn't need your face" />
+<meta name="twitter:description" content="Turn any room into a dance floor. Score your moves, share the neon-skeleton clip." />
+<meta name="twitter:image" content="https://floored.me/og.png" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💃</text></svg>" />
+
+<style>
+  :root{
+    --ink:#0B0B12; --ink-2:#12121d; --paper:#F4F4FA;
+    --muted:#9aa0b4; --line:rgba(255,255,255,.10);
+    --neon-a:#FF3CAC; --neon-b:#3CE0FF; --neon-c:#A06BFF;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--ink); color:var(--paper);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    min-height:100svh; display:flex; flex-direction:column;
+    overflow-x:hidden;
+  }
+  /* Ambient neon glow behind the hero */
+  body::before{
+    content:""; position:fixed; inset:-20% -10% auto -10%; height:70vh; z-index:0;
+    background:
+      radial-gradient(40% 55% at 20% 15%, rgba(255,60,172,.30), transparent 70%),
+      radial-gradient(45% 55% at 85% 10%, rgba(60,224,255,.22), transparent 70%),
+      radial-gradient(50% 60% at 55% 40%, rgba(160,107,255,.20), transparent 70%);
+    filter:blur(8px); pointer-events:none;
+  }
+  .wrap{position:relative; z-index:1; width:100%; max-width:760px; margin:0 auto; padding:clamp(28px,6vw,72px) 22px;}
+  header.top{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.2px}
+  .dot{width:11px;height:11px;border-radius:50%;
+    background:linear-gradient(135deg,var(--neon-a),var(--neon-b)); box-shadow:0 0 14px rgba(255,60,172,.7)}
+  main{flex:1; display:flex; flex-direction:column; justify-content:center}
+  .eyebrow{color:var(--neon-b); font-weight:600; letter-spacing:.14em; text-transform:uppercase; font-size:12px; margin:40px 0 14px}
+  h1{
+    font-size:clamp(40px,9vw,76px); line-height:1.02; letter-spacing:-.02em; margin:0 0 18px; font-weight:800;
+    background:linear-gradient(100deg,var(--neon-a),var(--neon-c) 45%,var(--neon-b));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lede{font-size:clamp(17px,2.6vw,21px); color:#d7d9e6; max-width:34ch; margin:0 0 32px}
+  .cta{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+  .btn{
+    appearance:none; border:0; cursor:pointer; text-decoration:none;
+    font:inherit; font-weight:700; padding:14px 22px; border-radius:999px;
+    display:inline-flex; align-items:center; gap:9px; transition:transform .12s ease, box-shadow .2s ease;
+  }
+  .btn.primary{color:#0a0a10; background:linear-gradient(100deg,var(--neon-a),var(--neon-b)); box-shadow:0 8px 30px rgba(255,60,172,.30)}
+  .btn.primary:hover{transform:translateY(-1px); box-shadow:0 12px 36px rgba(60,224,255,.34)}
+  .btn.ghost{color:var(--paper); background:transparent; border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:rgba(255,255,255,.32)}
+  .btn:focus-visible{outline:2px solid var(--neon-b); outline-offset:3px}
+
+  /* Waitlist */
+  .waitlist{margin-top:14px; max-width:440px}
+  .waitlist form{display:flex; gap:10px; flex-wrap:wrap}
+  .waitlist input[type=email]{
+    flex:1 1 220px; min-width:0; padding:14px 16px; border-radius:12px; font:inherit;
+    color:var(--paper); background:var(--ink-2); border:1px solid var(--line);
+  }
+  .waitlist input::placeholder{color:#6b7088}
+  .waitlist input:focus{outline:2px solid var(--neon-b); outline-offset:1px; border-color:transparent}
+  .note{color:var(--muted); font-size:13px; margin-top:10px; min-height:1.2em}
+
+  .pillrow{display:flex; flex-wrap:wrap; gap:10px 22px; margin:46px 0 0; color:var(--muted); font-size:14px}
+  .pillrow b{color:var(--paper); font-weight:600}
+  footer{position:relative; z-index:1; color:var(--muted); font-size:13px; padding:24px 22px; border-top:1px solid var(--line); margin-top:40px}
+  footer .wrap{padding:0; max-width:760px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
+  a.link{color:#c7cbdc; text-decoration:none; border-bottom:1px solid var(--line)}
+  a.link:hover{color:#fff}
+  .hidden{display:none !important}
+  @media (prefers-reduced-motion: reduce){ .btn{transition:none} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top"><span class="dot" aria-hidden="true"></span> Floored</header>
+
+    <main>
+      <p class="eyebrow">Coming soon</p>
+      <h1>The dance game that doesn't need your face.</h1>
+      <p class="lede">Turn any room into a dance floor. Floored watches from across the room, scores your moves, and hands you a neon-skeleton clip to share — no face required.</p>
+
+      <div class="cta">
+        <!-- iOS visitors get the App Store button; everyone else gets the waitlist (see script). -->
+        <a id="appstore-cta" class="btn primary hidden" href="#" rel="noopener">Download on the App&nbsp;Store</a>
+        <button id="waitlist-cta" class="btn primary">Notify me when it's out</button>
+        <a class="btn ghost" href="#how">How it works</a>
+      </div>
+
+      <div id="waitlist" class="waitlist">
+        <form id="waitlist-form" novalidate>
+          <label for="email" class="hidden">Email</label>
+          <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required />
+          <button class="btn primary" type="submit">Join the waitlist</button>
+        </form>
+        <p id="waitlist-note" class="note" role="status" aria-live="polite"></p>
+      </div>
+
+      <div id="how" class="pillrow">
+        <span><b>Skeleton-first.</b> Share the moves, not your face.</span>
+        <span><b>Across-the-room scoring.</b> Just dance — the phone watches.</span>
+        <span><b>Cast to your TV.</b> Big-screen dance battles.</span>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <span>© <span id="yr"></span> Floored</span>
+      <span><a class="link" href="mailto:hello@floored.me">hello@floored.me</a></span>
+    </div>
+  </footer>
+
+<script>
+  // ─────────────────────────────────────────────────────────────────────────
+  // TODO(launch): fill these in when the app ships.
+  const APP_STORE_URL   = "";            // e.g. "https://apps.apple.com/app/id0000000000"
+  const WAITLIST_ENDPOINT = "";          // e.g. a Formspree URL, or "https://dancenowserver-production.up.railway.app/v1/waitlist"
+  const AUTO_REDIRECT_IOS = false;       // flip true at launch to send iPhones straight to the App Store
+  // ─────────────────────────────────────────────────────────────────────────
+
+  document.getElementById("yr").textContent = new Date().getFullYear();
+
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  const appStoreBtn = document.getElementById("appstore-cta");
+  const waitlistBtn = document.getElementById("waitlist-cta");
+  const waitlistBlock = document.getElementById("waitlist");
+
+  if (isIOS && APP_STORE_URL) {
+    // iOS → App Store (smart-link, per the launch plan).
+    appStoreBtn.href = APP_STORE_URL;
+    appStoreBtn.classList.remove("hidden");
+    waitlistBtn.classList.add("hidden");
+    if (AUTO_REDIRECT_IOS) location.replace(APP_STORE_URL);
+  }
+  // Android & desktop (and iOS pre-launch) → waitlist. The "Notify me" button just focuses the field.
+  waitlistBtn.addEventListener("click", () => {
+    waitlistBlock.scrollIntoView({behavior:"smooth", block:"center"});
+    document.getElementById("email").focus({preventScroll:true});
+  });
+
+  const form = document.getElementById("waitlist-form");
+  const note = document.getElementById("waitlist-note");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { note.textContent = "Please enter a valid email."; return; }
+    if (!WAITLIST_ENDPOINT) { note.textContent = "🎉 You're on the list — we'll email you when Floored drops."; form.reset(); return; }
+    note.textContent = "One sec…";
+    try {
+      const r = await fetch(WAITLIST_ENDPOINT, {
+        method:"POST", headers:{"Content-Type":"application/json", "Accept":"application/json"},
+        body: JSON.stringify({ email })
+      });
+      note.textContent = r.ok ? "🎉 You're on the list — we'll be in touch." : "Hmm, that didn't go through. Try again?";
+      if (r.ok) form.reset();
+    } catch { note.textContent = "Network hiccup — try again in a moment."; }
+  });
+</script>
+</body>
+</html>
